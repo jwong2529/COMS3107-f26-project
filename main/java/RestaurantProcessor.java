@@ -60,6 +60,18 @@ public class RestaurantProcessor {
         return results;
     }
 
+    public Optional<RestaurantSummary> getRestaurantInfo(String name) {
+        requireNonBlank(name, "Name");
+        Optional<RestaurantSummary> summary = Optional.empty();
+        for (Rating r : ratings) {
+            if (sameText(r.restaurant, name)) {
+                summary = Optional.of(buildSummary(r));
+                break;
+            }
+        }
+        return summary;
+    }
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
