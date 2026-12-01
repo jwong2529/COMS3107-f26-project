@@ -51,13 +51,20 @@ public class RestaurantProcessor {
             }
         }
 
-        results.sort(new Comparator<RestaurantSummary>() {
-            @Override
-            public int compare(RestaurantSummary a, RestaurantSummary b) {
-                return a.restaurant.compareToIgnoreCase(b.restaurant);
-            }
-        });
+        results.sort((a, b) -> a.restaurant.compareToIgnoreCase(b.restaurant));
         return results;
+    }
+
+    public Optional<RestaurantSummary> getRestaurantInfo(String name) {
+        requireNonBlank(name, "Name");
+        Optional<RestaurantSummary> summary = Optional.empty();
+        for (Rating r : ratings) {
+            if (sameText(r.restaurant, name)) {
+                summary = Optional.of(buildSummary(r));
+                break;
+            }
+        }
+        return summary;
     }
 
     // ---------------------------------------------------------------------
@@ -84,7 +91,7 @@ public class RestaurantProcessor {
     }
 
     static boolean sameText(String a, String b) {
-        return a != null && b != null && a.equals(b);
+        return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static void requireNonBlank(String value, String label) {
