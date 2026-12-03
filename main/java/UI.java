@@ -13,6 +13,10 @@ public class UI {
         System.out.println("Enter a restaurant name: ");
         String name = scanner.nextLine().trim();
         Optional<Inspection> inspection = processor.getInspectionForRestaurant(name.toUpperCase());
+        if (inspection.isEmpty()) {
+            doNoDataFound();
+            return;
+        }
         System.out.println(inspection.get());
     }
 
@@ -20,6 +24,10 @@ public class UI {
         System.out.println("Enter a restaurant name: ");
         String name = scanner.nextLine().trim();
         Optional<RestaurantSummary> summary = processor.getRestaurantInfo(name);
+        if (summary.isEmpty()) {
+            doNoDataFound();
+            return;
+        }
         System.out.println(summary.get());
     }
 
@@ -27,7 +35,19 @@ public class UI {
         System.out.println("Enter a neighborhood name: ");
         String name = scanner.nextLine().trim();
         List<RestaurantSummary> list = processor.getRestaurantsInNeighborhood(name);
+        if (list.isEmpty()) {
+            doNoDataFound();
+            return;
+        }
         list.forEach(r -> System.out.println(r));
+    }
+
+    public void doInvalidSelection() {
+        System.out.println("Invalid selection");
+    }
+
+    public void doNoDataFound() {
+        System.out.println("No data found");
     }
 
     public void showMenu(){
@@ -40,15 +60,17 @@ public class UI {
         while (true){
             showMenu();
             System.out.println("Hello! Please select an option: ");
-            int option = Integer.parseInt(scanner.nextLine().trim());
-            if (option == 1){
+            String option = scanner.nextLine().trim();
+            if (option.equals("1")){
                 doInspectionForRestaurant(scanner);
-            } else if (option == 2){
+            } else if (option.equals("2")){
                 doRestaurantInfo(scanner);
-            } else if (option == 3){
+            } else if (option.equals("3")){
                 doRestaurantsInNeighborhood(scanner);
-            } else if (option == 0){
+            } else if (option.equals("0")){
                 break;
+            } else {
+                doInvalidSelection();
             }
         }
 
