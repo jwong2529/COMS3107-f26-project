@@ -65,6 +65,21 @@ public class RestaurantProcessor {
         return results;
     }
 
+    public List<RestaurantSummary> getRestaurantsByNeighborhoodAndCuisineType(String neighborhood, String cuisineType) {
+        requireNonBlank(neighborhood, "Neighborhood");
+        requireNonBlank(cuisineType, "Cuisine type");
+
+        List<RestaurantSummary> restaurantsByNeighborhood = getRestaurantsInNeighborhood(neighborhood);
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (RestaurantSummary summary : restaurantsByNeighborhood) {
+            if (sameText(summary.cuisine, cuisineType)) {
+                results.add(summary);
+            }    
+        }
+        return results;
+    }
+
     public Optional<RestaurantSummary> getRestaurantInfo(String name) {
         requireNonBlank(name, "Name");
         Optional<RestaurantSummary> summary = Optional.empty();
