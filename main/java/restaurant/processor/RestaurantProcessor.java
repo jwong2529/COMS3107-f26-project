@@ -1,6 +1,7 @@
 package restaurant.processor;
 
 import restaurant.common.Inspection;
+import restaurant.common.NeighborhoodReport;
 import restaurant.common.Rating;
 import restaurant.common.RestaurantSummary;
 import restaurant.common.ZipCode;
@@ -92,6 +93,75 @@ public class RestaurantProcessor {
         return summary;
     }
 
+    public Optional<NeighborhoodReport> getNeighborhoodReport(String neighborhood) {
+        requireNonBlank(neighborhood, "Neighborhood");
+
+        List<RestaurantSummary> restaurants = getRestaurantsInNeighborhood(neighborhood);
+        if (restaurants.isEmpty()) {
+            return Optional.empty();
+        }
+
+        double ratingSum = 0;
+        int ratingCount = 0;
+        double scoreSum = 0;
+        int scoreCount = 0;
+        double priceSum = 0;
+        int priceCount = 0;
+        Map<String, Integer> cuisineCounts = new HashMap<>();
+
+        for (RestaurantSummary summary : restaurants) {
+            Double rating = parseDoubleOrNull(summary.rating);
+            if (rating != null) {
+                ratingSum += rating;
+                ratingCount++;
+            }
+
+            Double score = parseDoubleOrNull(summary.inspectionScore);
+            if (score != null) {
+                scoreSum += score;
+                scoreCount++;
+            }
+
+            Double price = parseDoubleOrNull(summary.priceLevel);
+            if (price != null) {
+                priceSum += price;
+                priceCount++;
+            }
+
+            if (summary.cuisine != null && !summary.cuisine.isBlank()) {
+                String cuisine = summary.cuisine.trim();
+                cuisineCounts.put(cuisine, cuisineCounts.getOrDefault(cuisine, 0) + 1);
+            }
+        }
+
+        int maxCount = 0;
+        for (int count : cuisineCounts.values()) {
+            if (count > maxCount) {
+                maxCount = count;
+            }
+        }
+
+        List<String> mostCommonCuisines = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : cuisineCounts.entrySet()) {
+            if (entry.getValue() == maxCount) {
+                mostCommonCuisines.add(entry.getKey());
+            }
+        }
+        mostCommonCuisines.sort(String::compareToIgnoreCase);
+
+        double averageRating = ratingCount == 0 ? Double.NaN : ratingSum / ratingCount;
+        double averageScore = scoreCount == 0 ? Double.NaN : scoreSum / scoreCount;
+        double averagePrice = priceCount == 0 ? Double.NaN : priceSum / priceCount;
+
+        return Optional.of(new NeighborhoodReport(
+                restaurants.size(),
+                averageRating,
+                averageScore,
+                averagePrice,
+                mostCommonCuisines
+        ));
+    }
+
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
@@ -117,6 +187,17 @@ public class RestaurantProcessor {
 
     static boolean sameText(String a, String b) {
         return a != null && b != null && a.trim().equalsIgnoreCase(b.trim());
+    }
+
+    private static Double parseDoubleOrNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Double.parseDouble(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private static void requireNonBlank(String value, String label) {
