@@ -93,6 +93,76 @@ public class RestaurantProcessor {
         return summary;
     }
 
+    public List<RestaurantSummary> getBestRestaurantsByCuisineInNeighborhood(String neighborhood) {
+        List<RestaurantSummary> restaurants = getRestaurantsInNeighborhood(neighborhood);
+        Map<String, List<RestaurantSummary>> bestByCuisine = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+        for (RestaurantSummary summary : restaurants) {
+            Double rating = parseDoubleOrNull(summary.rating);
+            if (summary.cuisine == null || summary.cuisine.isBlank()
+                    || rating == null || !Double.isFinite(rating)) {
+                continue;
+            }
+
+            String cuisine = summary.cuisine.trim();
+            List<RestaurantSummary> best = bestByCuisine.get(cuisine);
+            if (best == null) {
+                best = new ArrayList<>();
+                best.add(summary);
+                bestByCuisine.put(cuisine, best);
+                continue;
+            }
+
+            double bestRating = Double.parseDouble(best.get(0).rating.trim());
+            if (rating > bestRating) {
+                best.clear();
+                best.add(summary);
+            } else if (rating == bestRating) {
+                best.add(summary);
+            }
+        }
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (List<RestaurantSummary> best : bestByCuisine.values()) {
+            results.addAll(best);
+        }
+        return results;
+    }
+
+    public List<RestaurantSummary> getRestaurantsByPriceLevel(String neighborhood, int maxPriceLevel) {
+        requireNonBlank(neighborhood, "Neighborhood");
+        if (maxPriceLevel < 1 || maxPriceLevel > 4) {
+            throw new IllegalArgumentException("Price level must be between 1 and 4.");
+        }
+
+        List<RestaurantSummary> restaurants = getRestaurantsInNeighborhood(neighborhood);
+        List<List<RestaurantSummary>> byPriceLevel = new ArrayList<>();
+        for (int level = 1; level <= maxPriceLevel; level++) {
+            byPriceLevel.add(new ArrayList<>());
+        }
+        for (RestaurantSummary summary : restaurants) {
+            if (summary.priceLevel == null) {
+                continue;
+            }
+
+            int level;
+            try {
+                level = Integer.parseInt(summary.priceLevel.trim());
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (level >= 1 && level <= maxPriceLevel) {
+                byPriceLevel.get(level - 1).add(summary);
+            }
+        }
+
+        List<RestaurantSummary> results = new ArrayList<>();
+        for (int level = maxPriceLevel; level >= 1; level--) {
+            results.addAll(byPriceLevel.get(level - 1));
+        }
+        return results;
+    }
+
     public Optional<NeighborhoodReport> getNeighborhoodReport(String neighborhood) {
         requireNonBlank(neighborhood, "Neighborhood");
 

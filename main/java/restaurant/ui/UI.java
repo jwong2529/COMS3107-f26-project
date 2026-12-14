@@ -73,6 +73,52 @@ public class UI {
         System.out.println(report.get());
     }
 
+    public void doBestRestaurantsByCuisineInNeighborhood(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+        try {
+            List<RestaurantSummary> list = processor.getBestRestaurantsByCuisineInNeighborhood(name);
+            if (list.isEmpty()) {
+                System.out.println("No restaurants found");
+                return;
+            }
+            list.forEach(System.out::println);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void doRestaurantsByPriceLevel(Scanner scanner) {
+        System.out.println("Enter a neighborhood name: ");
+        String name = scanner.nextLine().trim();
+        while (true) {
+            System.out.println("Enter a price level (1-4): ");
+            int maxPriceLevel;
+            try {
+                maxPriceLevel = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                doInvalidSelection();
+                continue;
+            }
+            if (maxPriceLevel < 1 || maxPriceLevel > 4) {
+                doInvalidSelection();
+                continue;
+            }
+
+            try {
+                List<RestaurantSummary> list = processor.getRestaurantsByPriceLevel(name, maxPriceLevel);
+                if (list.isEmpty()) {
+                    System.out.println("No restaurants found");
+                } else {
+                    list.forEach(System.out::println);
+                }
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+            return;
+        }
+    }
+
     public void doInvalidSelection() {
         System.out.println("Invalid selection");
     }
@@ -82,7 +128,7 @@ public class UI {
     }
 
     public void showMenu(){
-        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Search by neighborhood and cuisine\n6: Neighborhood report\n0: Exit");
+        System.out.println("1: Show inspection for restaurant\n2: Show restaurant info\n3: Get restaurants in neighborhood\n4: Search by neighborhood and cuisine\n5: Best restaurants by cuisine in neighborhood\n6: Neighborhood report\n7: Restaurants by price level\n0: Exit");
     }
 
     public void start() {
@@ -100,8 +146,12 @@ public class UI {
                 doRestaurantsInNeighborhood(scanner);
             } else if (option.equals("4")) {
                 doRestaurantsByNeighborhoodAndCuisine(scanner);
+            } else if (option.equals("5")) {
+                doBestRestaurantsByCuisineInNeighborhood(scanner);
             } else if (option.equals("6")) {
                 doRestaurantsInNeighborhoodReport(scanner);
+            } else if (option.equals("7")) {
+                doRestaurantsByPriceLevel(scanner);
             } else if (option.equals("0")){
                 break;
             } else {
