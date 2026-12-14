@@ -34,7 +34,10 @@ public class AppGUI extends JFrame {
         tabs.addTab("Restaurant Info", createSingleInputPanel("Restaurant Name:", "Search", this::handleRestaurantInfo));
         tabs.addTab("Neighborhood", createSingleInputPanel("Neighborhood:", "Search", this::handleNeighborhood));
         tabs.addTab("Neighborhood & Cuisine", createNeighborhoodAndCuisinePanel());
+        tabs.addTab("Best by Cuisine",
+                createSingleInputPanel("Neighborhood:", "Search", this::handleBestByCuisine));
         tabs.addTab("Neighborhood Report", createSingleInputPanel("Neighborhood:", "Generate Report", this::handleNeighborhoodReport));
+        tabs.addTab("By Price", createPricePanel());
 
         outputArea.setEditable(false);
         outputArea.setFont(new Font("SansSerif", Font.PLAIN, 14));
@@ -78,6 +81,49 @@ public class AppGUI extends JFrame {
         return panel;
     }
 
+    private JPanel createPricePanel() {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+        JTextField neighborhoodField = new JTextField(16);
+        JTextField priceField = new JTextField(4);
+        JButton searchButton = new JButton("Search");
+
+        JLabel neighborhoodLabel = new JLabel("Neighborhood:");
+        neighborhoodLabel.setLabelFor(neighborhoodField);
+        JLabel priceLabel = new JLabel("Maximum price level (1–4):");
+        priceLabel.setLabelFor(priceField);
+
+        searchButton.addActionListener(e -> runAction(() -> {
+            int maxPriceLevel;
+            try {
+                maxPriceLevel = Integer.parseInt(priceField.getText().trim());
+            } catch (NumberFormatException ex) {
+                showInvalidPrice(priceField);
+                return;
+            }
+            if (maxPriceLevel < 1 || maxPriceLevel > 4) {
+                showInvalidPrice(priceField);
+                return;
+            }
+            displaySummaryList(processor.getRestaurantsByPriceLevel(
+                    neighborhoodField.getText(), maxPriceLevel), "No restaurants found");
+        }));
+        neighborhoodField.addActionListener(e -> priceField.requestFocusInWindow());
+        priceField.addActionListener(e -> searchButton.doClick());
+
+        panel.add(neighborhoodLabel);
+        panel.add(neighborhoodField);
+        panel.add(priceLabel);
+        panel.add(priceField);
+        panel.add(searchButton);
+        return panel;
+    }
+
+    private void showInvalidPrice(JTextField priceField) {
+        outputArea.setText("Invalid selection");
+        priceField.requestFocusInWindow();
+        priceField.selectAll();
+    }
+
     private void handleInspection(String restaurantName) {
         Optional<Inspection> inspection = processor.getInspectionForRestaurant(restaurantName.trim().toUpperCase());
         if (inspection.isEmpty()) {
@@ -105,6 +151,11 @@ public class AppGUI extends JFrame {
         List<RestaurantSummary> list = processor.getRestaurantsByNeighborhoodAndCuisineType(
                 neighborhood.trim(), cuisineType.trim());
         displaySummaryList(list, "No restaurants found");
+    }
+
+    private void handleBestByCuisine(String neighborhood) {
+        displaySummaryList(processor.getBestRestaurantsByCuisineInNeighborhood(neighborhood),
+                "No restaurants found");
     }
 
     private void handleNeighborhoodReport(String neighborhood) {
